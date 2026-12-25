@@ -1,0 +1,109 @@
+! Coimbatore | Cisco 2911 | Router1
+! Reconstructed lab sequence. Use a fresh lab and skip ! lines.
+! Configure both switches first. Complete each stage on BOTH routers
+! before advancing. Start with enable. Later stages start at Router#.
+! G0/0 connects to Switch1 Fa0/7. G0/1 connects to the other router.
+! For a fresh OSPF-only build, skip stages 2 and 4.
+!
+! 1. Local gateways and WAN
+enable
+configure terminal
+interface gigabitEthernet 0/0
+no shutdown
+exit
+interface gigabitEthernet 0/0.40
+encapsulation dot1Q 40
+ip address 192.168.40.1 255.255.255.0
+exit
+interface gigabitEthernet 0/0.50
+encapsulation dot1Q 50
+ip address 192.168.50.1 255.255.255.0
+exit
+interface gigabitEthernet 0/0.60
+encapsulation dot1Q 60
+ip address 192.168.60.1 255.255.255.0
+exit
+interface gigabitEthernet 0/1
+description WAN-TO-CHENNAI
+ip address 10.0.0.2 255.255.255.252
+no shutdown
+exit
+end
+write memory
+show ip interface brief
+! After both WAN interfaces are up/up
+ping 10.0.0.1
+
+! 2. Static routing checkpoint
+configure terminal
+ip route 172.16.10.0 255.255.255.0 10.0.0.1
+ip route 172.16.20.0 255.255.255.0 10.0.0.1
+ip route 172.16.30.0 255.255.255.0 10.0.0.1
+end
+write memory
+show ip route
+! After both sides have static routes, check a remote gateway.
+ping 172.16.10.1
+! Save a separate static-routing .pkt copy before stage 3.
+
+! 3. Establish OSPF Area 0
+configure terminal
+router ospf 1
+router-id 2.2.2.2
+network 192.168.40.0 0.0.0.255 area 0
+network 192.168.50.0 0.0.0.255 area 0
+network 192.168.60.0 0.0.0.255 area 0
+network 10.0.0.0 0.0.0.3 area 0
+exit
+end
+write memory
+show ip ospf neighbor
+
+! 4. Proceed only when both neighbors show FULL. Remove temporary routes.
+configure terminal
+no ip route 172.16.10.0 255.255.255.0 10.0.0.1
+no ip route 172.16.20.0 255.255.255.0 10.0.0.1
+no ip route 172.16.30.0 255.255.255.0 10.0.0.1
+end
+write memory
+show ip route
+! Expect three remote /24 networks marked O.
+
+! 5. Local DHCP pools. Reserve .1 through .10 in each subnet.
+configure terminal
+service dhcp
+ip dhcp excluded-address 192.168.40.1 192.168.40.10
+ip dhcp excluded-address 192.168.50.1 192.168.50.10
+ip dhcp excluded-address 192.168.60.1 192.168.60.10
+ip dhcp pool SALES
+network 192.168.40.0 255.255.255.0
+default-router 192.168.40.1
+dns-server 172.16.30.10
+exit
+ip dhcp pool ADMIN
+network 192.168.50.0 255.255.255.0
+default-router 192.168.50.1
+dns-server 172.16.30.10
+exit
+ip dhcp pool SUPPORT
+network 192.168.60.0 255.255.255.0
+default-router 192.168.60.1
+dns-server 172.16.30.10
+exit
+end
+write memory
+! Set all PCs to DHCP. Configure Server0 using Server0.txt.
+show ip dhcp pool
+show ip dhcp binding
+
+! 6. ACL 100 runs on Chennai only. No ACL commands here.
+ 
+! 7. Final checks and save
+show ip interface brief
+show ip route
+show ip ospf neighbor
+show ip dhcp binding
+show ip dhcp pool
+show running-config
+! Press Enter to accept the destination filename.
+copy running-config startup-config

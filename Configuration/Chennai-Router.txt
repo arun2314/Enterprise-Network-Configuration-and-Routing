@@ -1,0 +1,124 @@
+! Chennai | Cisco 2911 | Router0
+! Reconstructed lab sequence. Use a fresh lab and skip ! lines.
+! Configure both switches first. Complete each stage on BOTH routers
+! before advancing. Start with enable. Later stages start at Router#.
+! G0/0 connects to Switch0 Fa0/8. G0/1 connects to the other router.
+! For a fresh OSPF-only build, skip stages 2 and 4.
+!
+! 1. Local gateways and WAN
+enable
+configure terminal
+interface gigabitEthernet 0/0
+no shutdown
+exit
+interface gigabitEthernet 0/0.10
+encapsulation dot1Q 10
+ip address 172.16.10.1 255.255.255.0
+exit
+interface gigabitEthernet 0/0.20
+encapsulation dot1Q 20
+ip address 172.16.20.1 255.255.255.0
+exit
+interface gigabitEthernet 0/0.30
+encapsulation dot1Q 30
+ip address 172.16.30.1 255.255.255.0
+exit
+interface gigabitEthernet 0/1
+description WAN-TO-COIMBATORE
+ip address 10.0.0.1 255.255.255.252
+no shutdown
+exit
+end
+write memory
+show ip interface brief
+! After both WAN interfaces are up/up
+ping 10.0.0.2
+
+! 2. Static routing checkpoint
+configure terminal
+ip route 192.168.40.0 255.255.255.0 10.0.0.2
+ip route 192.168.50.0 255.255.255.0 10.0.0.2
+ip route 192.168.60.0 255.255.255.0 10.0.0.2
+end
+write memory
+show ip route
+! After both sides have static routes, check a remote gateway.
+ping 192.168.40.1
+! Save a separate static-routing .pkt copy before stage 3.
+
+! 3. Establish OSPF Area 0
+configure terminal
+router ospf 1
+router-id 1.1.1.1
+network 172.16.10.0 0.0.0.255 area 0
+network 172.16.20.0 0.0.0.255 area 0
+network 172.16.30.0 0.0.0.255 area 0
+network 10.0.0.0 0.0.0.3 area 0
+exit
+end
+write memory
+show ip ospf neighbor
+
+! 4. Proceed only when both neighbors show FULL. Remove temporary routes.
+configure terminal
+no ip route 192.168.40.0 255.255.255.0 10.0.0.2
+no ip route 192.168.50.0 255.255.255.0 10.0.0.2
+no ip route 192.168.60.0 255.255.255.0 10.0.0.2
+end
+write memory
+show ip route
+! Expect three remote /24 networks marked O.
+
+! 5. Local DHCP pools. Reserve .1 through .10 in each subnet.
+configure terminal
+service dhcp
+ip dhcp excluded-address 172.16.10.1 172.16.10.10
+ip dhcp excluded-address 172.16.20.1 172.16.20.10
+ip dhcp excluded-address 172.16.30.1 172.16.30.10
+ip dhcp pool HR
+network 172.16.10.0 255.255.255.0
+default-router 172.16.10.1
+dns-server 172.16.30.10
+exit
+ip dhcp pool FINANCE
+network 172.16.20.0 255.255.255.0
+default-router 172.16.20.1
+dns-server 172.16.30.10
+exit
+ip dhcp pool IT
+network 172.16.30.0 255.255.255.0
+default-router 172.16.30.1
+dns-server 172.16.30.10
+exit
+end
+write memory
+! Set all PCs to DHCP. Configure Server0 using Server0.txt.
+show ip dhcp pool
+show ip dhcp binding
+
+! 6. Finance policy. Verify ACL 100 is unused before creating it.
+show access-lists
+configure terminal
+access-list 100 deny ip 172.16.10.0 0.0.0.255 172.16.20.0 0.0.0.255
+access-list 100 deny ip 192.168.40.0 0.0.0.255 172.16.20.0 0.0.0.255
+access-list 100 deny ip 192.168.60.0 0.0.0.255 172.16.20.0 0.0.0.255
+access-list 100 permit ip any any
+interface gigabitEthernet 0/0.20
+ip access-group 100 out
+exit
+end
+write memory
+! Use a Finance PC as the test target. See Server0.txt for the test matrix.
+! This stateless ACL also filters replies sent toward Finance.
+show ip interface gigabitEthernet 0/0.20
+show access-lists
+ 
+! 7. Final checks and save
+show ip interface brief
+show ip route
+show ip ospf neighbor
+show ip dhcp binding
+show ip dhcp pool
+show running-config
+! Press Enter to accept the destination filename.
+copy running-config startup-config

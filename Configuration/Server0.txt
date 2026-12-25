@@ -1,0 +1,69 @@
+Server0 | Chennai IT | VLAN 30 | Packet Tracer Server-PT
+Use the graphical menus for this device. Keep Services > DHCP off.
+The two routers provide DHCP. Connect FastEthernet0 to Chennai Switch Fa0/7.
+
+1. Desktop > IP Configuration > Static
+IPv4 address     172.16.30.10
+Subnet mask      255.255.255.0
+Default gateway  172.16.30.1
+DNS server       172.16.30.10
+
+2. Services > DNS > On
+Name             www.cloudharbor.test
+Type             A Record
+Address          172.16.30.10
+Click Add and check the record appears in the table.
+
+3. Services > HTTP > On
+Edit index.html. Paste only the HTML below and click Save.
+
+<html>
+<head>
+    <title>CloudHarbor Technologies</title>
+</head>
+<body bgcolor="#F0F8FF">
+<center>
+<h1>CloudHarbor Technologies</h1>
+<hr>
+<h2>Welcome to the Employee Portal</h2>
+<p>Enterprise Network Infrastructure</p>
+<h3>Our Branches</h3>
+<table border="1" cellpadding="12">
+    <tr><th>Chennai</th><th>Coimbatore</th></tr>
+    <tr><td>Human Resources</td><td>Sales</td></tr>
+    <tr><td>Finance</td><td>Administration</td></tr>
+    <tr><td>Information Technology</td><td>Technical Support</td></tr>
+</table>
+<br>
+<h3>Network Infrastructure</h3>
+<p>VLAN | OSPF | DHCP | DNS | HTTP</p>
+<hr>
+<p>Network Administrator: Arunkumar N</p>
+<p>Internal Employee Access Only</p>
+</center>
+</body>
+</html>
+
+4. On PC0 through PC11, select Desktop > IP Configuration > DHCP.
+On PC0 and PC6, open Desktop > Command Prompt and run
+ipconfig /all
+ping 172.16.30.10
+nslookup www.cloudharbor.test
+ping www.cloudharbor.test
+
+Expect the name to resolve to 172.16.30.10. From each VLAN, open
+Desktop > Web Browser and visit http://www.cloudharbor.test
+Check that the employee portal loads.
+
+5. After applying ACL 100 on Chennai, run ipconfig on Finance PC2.
+From each source below, ping the actual PC2 address, not the gateway.
+Expected results
+PC0   HR       blocked
+PC4   IT       allowed
+PC6   Sales    blocked
+PC8   Admin    allowed
+PC10  Support  blocked
+Check show access-lists on Chennai Router for matching counters.
+
+6. Save all four IOS device configurations, then use File > Save As
+Enterprise-Network-Configuration-and-Routing.pkt
