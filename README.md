@@ -43,10 +43,10 @@ Each router uses one subinterface per VLAN on G0/0. The subinterface is the defa
 The configuration files are staged instructions for a fresh Packet Tracer topology. Follow each stage on **both routers** before advancing. Lines beginning with `!` explain when to pause and test.
 
 1. **Cable the devices.** Use copper straight-through cables for the access and trunk links and a copper crossover cable between routers.
-2. **Create the VLANs.** Follow the [Chennai switch](configurations/Chennai-Switch.txt) and [Coimbatore switch](configurations/Coimbatore-Switch.txt) files. Each trunk carries the three local VLANs.
-3. **Configure routing.** Open the [Chennai router](configurations/Chennai-Router.txt) and [Coimbatore router](configurations/Coimbatore-Router.txt) files. Configure the gateways and WAN, then ping the opposite WAN address. Add the temporary static routes and test a remote gateway.
+2. **Create the VLANs.** Follow the [Chennai switch](Configuration/Chennai-Switch.txt) and [Coimbatore switch](Configuration/Coimbatore-Switch.txt) files. Each trunk carries the three local VLANs.
+3. **Configure routing.** Open the [Chennai router](Configuration/Chennai-Router.txt) and [Coimbatore router](Configuration/Coimbatore-Router.txt) files. Configure the gateways and WAN, then ping the opposite WAN address. Add the temporary static routes and test a remote gateway.
 4. **Migrate to OSPF.** Enable area 0 on both routers. Wait for a `FULL` neighbor relationship before removing the static routes. For the same prefix, a default static route has a lower administrative distance than OSPF (1 versus 110). After removal, expect three remote routes marked `O` on each router.
-5. **Enable DHCP and the portal.** Each router serves its own three VLANs. Addresses .1 through .10 are reserved in every subnet. Select DHCP on all PCs. Follow [Server0 setup and HTML](configurations/Server0.txt) to configure static addressing, DNS and HTTP. Open `http://www.cloudharbor.test` inside Packet Tracer from both offices.
+5. **Enable DHCP and the portal.** Each router serves its own three VLANs. Addresses .1 through .10 are reserved in every subnet. Select DHCP on all PCs. Follow [Server0 setup and HTML](Configuration/Server0.txt) to configure static addressing, DNS and HTTP. Open `http://www.cloudharbor.test` inside Packet Tracer from both offices.
 6. **Apply ACL 100** outbound on Chennai G0/0.20. Test the policy below, save each IOS configuration with `copy running-config startup-config`, then save the Packet Tracer project.
 
 ## Finance access policy
